@@ -199,7 +199,7 @@ std::unique_ptr<Cursor> X11StandaloneBackend::createPlatformCursor()
 
 std::unique_ptr<InputBackend> X11StandaloneBackend::createInputBackend()
 {
-    return std::make_unique<X11InputBackend>(this);
+    return std::make_unique<X11InputBackend>();
 }
 
 bool X11StandaloneBackend::hasGlx()
@@ -370,7 +370,9 @@ void X11StandaloneBackend::doUpdateOutputs()
                         .eisaId = QString(),
                         .physicalSize = physicalSize,
                         .edid = Edid(),
-                        .capabilities = Output::Capabilities(),
+                        .capabilities = !gamma.isNull() && gamma->size > 1 ? Output::Capability::BrightnessControl : Output::Capabilities(),
+                        .internal = outputInfo.name().startsWith(QLatin1String("eDP")) || outputInfo.name().startsWith(QLatin1String("LVDS"))
+                            || outputInfo.name().startsWith(QLatin1String("DSI")),
                         .mstPath = QByteArray(),
                         .maxPeakBrightness = std::nullopt,
                         .maxAverageBrightness = std::nullopt,

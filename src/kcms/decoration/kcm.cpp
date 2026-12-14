@@ -57,15 +57,15 @@ KCMKWinDecoration::KCMKWinDecoration(QObject *parent, const KPluginMetaData &met
     connect(m_proxyThemesModel, &QSortFilterProxyModel::rowsRemoved, this, &KCMKWinDecoration::themeChanged);
     connect(m_proxyThemesModel, &QSortFilterProxyModel::modelReset, this, &KCMKWinDecoration::themeChanged);
 
-    connect(m_data->settings(), &KWinDecorationSettings::themeChanged, this, &KCMKWinDecoration::themeChanged);
-    connect(m_data->settings(), &KWinDecorationSettings::borderSizeChanged, this, &KCMKWinDecoration::borderSizeChanged);
+    connect(settings(), &KWinDecorationSettings::themeChanged, this, &KCMKWinDecoration::themeChanged);
+    connect(settings(), &KWinDecorationSettings::borderSizeChanged, this, &KCMKWinDecoration::borderSizeChanged);
 
-    connect(m_data->settings(), &KWinDecorationSettings::borderSizeAutoChanged, this, &KCMKWinDecoration::borderIndexChanged);
+    connect(settings(), &KWinDecorationSettings::borderSizeAutoChanged, this, &KCMKWinDecoration::borderIndexChanged);
     connect(this, &KCMKWinDecoration::borderSizeChanged, this, &KCMKWinDecoration::borderIndexChanged);
     connect(this, &KCMKWinDecoration::themeChanged, this, &KCMKWinDecoration::borderIndexChanged);
 
     connect(this, &KCMKWinDecoration::themeChanged, this, [this]() {
-        if (m_data->settings()->borderSizeAuto()) {
+        if (settings()->borderSizeAuto()) {
             setBorderSize(recommendedBorderSize());
         }
     });
@@ -207,6 +207,19 @@ int KCMKWinDecoration::recommendedBorderSize() const
         }
     }
     return Utils::getBorderSizeNames().keys().indexOf(s_defaultRecommendedBorderSize);
+}
+
+bool KCMKWinDecoration::themeSupportsTitleBarMenu() const
+{
+    const QModelIndex proxyIndex = m_proxyThemesModel->index(theme(), 0);
+    if (!proxyIndex.isValid()) {
+        return false;
+    }
+    const QModelIndex index = m_proxyThemesModel->mapToSource(proxyIndex);
+    if (!index.isValid()) {
+        return false;
+    }
+    return m_themesModel->data(index, KDecoration3::Configuration::DecorationsModel::TitleBarMenuRole).toBool();
 }
 
 int KCMKWinDecoration::theme() const
